@@ -105,12 +105,13 @@
 
       <!-- Desktop Nav -->
       <nav class="hidden lg:block" aria-label="主要導覽">
-        <ul id="navList" class="flex items-center gap-7 text-sm font-medium text-cream-50 transition-colors">
+        <ul id="navList" class="flex items-center gap-5 text-sm font-medium text-cream-50 transition-colors xl:gap-7">
           <li><a href="#story" class="nav-link py-2 transition hover:text-ember-400">品牌故事</a></li>
           <li><a href="#menu" class="nav-link py-2 transition hover:text-ember-400">熱門餐點</a></li>
           <li><a href="#menu" data-scroll-order class="nav-link py-2 transition hover:text-ember-400">線上點餐</a></li>
           <li><a href="#gifts" class="nav-link py-2 transition hover:text-ember-400">冷凍禮盒</a></li>
           <li><a href="#locations" class="nav-link py-2 transition hover:text-ember-400">門市據點</a></li>
+          <li><a href="order.html" class="nav-link py-2 transition hover:text-ember-400">訂單查詢</a></li>
           <li><a href="#contact" class="nav-link py-2 transition hover:text-ember-400">聯絡我們</a></li>
         </ul>
       </nav>
@@ -138,6 +139,7 @@
         <li><a href="#menu" class="m-link block rounded-lg px-3 py-3 hover:bg-cream-200">線上點餐</a></li>
         <li><a href="#gifts" class="m-link block rounded-lg px-3 py-3 hover:bg-cream-200">冷凍禮盒</a></li>
         <li><a href="#locations" class="m-link block rounded-lg px-3 py-3 hover:bg-cream-200">門市據點</a></li>
+        <li><a href="order.html" class="m-link block rounded-lg px-3 py-3 hover:bg-cream-200">訂單查詢</a></li>
         <li><a href="#contact" class="m-link block rounded-lg px-3 py-3 hover:bg-cream-200">聯絡我們</a></li>
         <li class="pt-2"><a href="#menu" class="m-link flex items-center justify-center gap-2 rounded-full bg-ember-500 px-4 py-3 font-bold text-white"><i data-lucide="utensils" class="h-4 w-4"></i>立即點餐</a></li>
       </ul>
@@ -440,6 +442,7 @@
             <li><a href="#story" class="hover:text-ember-400">品牌故事</a></li>
             <li><a href="#menu" class="hover:text-ember-400">線上點餐</a></li>
             <li><a href="#gifts" class="hover:text-ember-400">冷凍禮盒</a></li>
+            <li><a href="order.html" class="hover:text-ember-400">訂單查詢</a></li>
             <li><a href="#faq" class="hover:text-ember-400">常見問題</a></li>
           </ul>
         </div>
@@ -609,7 +612,13 @@
           <div class="flex justify-between"><span class="text-wood-500">付款方式</span><span id="sucPay" class="font-bold"></span></div>
           <div class="flex justify-between border-t border-cream-300 pt-2"><span class="text-wood-500">金額</span><span id="sucTotal" class="font-bold text-ember-600"></span></div>
         </div>
-        <button class="modal-close mt-8 rounded-full bg-wood-900 px-8 py-3.5 font-bold text-cream-50 transition hover:bg-wood-800">繼續逛逛</button>
+        <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <a id="sucTrack" href="order.html" class="inline-flex items-center justify-center gap-2 rounded-full bg-ember-500 px-8 py-3.5 font-bold text-white transition hover:bg-ember-600">
+            <i data-lucide="receipt-text" class="h-5 w-5"></i>查看訂單進度
+          </a>
+          <button class="modal-close rounded-full bg-wood-900 px-8 py-3.5 font-bold text-cream-50 transition hover:bg-wood-800">繼續逛逛</button>
+        </div>
+        <p class="mt-4 text-xs text-wood-500">之後也可以從選單的「訂單查詢」，用訂單編號＋手機查詢。</p>
       </div>
     </div>
   </div>
@@ -647,6 +656,7 @@
   <!-- ============================================================
        JAVASCRIPT
   ============================================================ -->
+  <script src="config.js"></script>
   <script>
   (function () {
     'use strict';
@@ -654,10 +664,8 @@
     /* ---------- 工具函式 ---------- */
     const $  = (s, el = document) => el.querySelector(s);
     const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-    /* ---------- 訂單系統設定 ----------
-     * 填入 Google Apps Script 部署後的「網頁應用程式網址」（https://script.google.com/macros/s/.../exec）。
-     * 留空時為示範模式：訂單不會真的送出。設定步驟請看 gas/README.md。 */
-    const ORDER_API_URL = 'https://script.google.com/macros/s/AKfycbx3-BjteQobP0O-lnk28hSY9G0tIO__GNFSifj4O67Fp5JjYpusnkizGstBMdf5EDaY/exec';
+    /* ---------- 訂單系統設定：網址寫在 config.js（與訂單查詢頁共用） ---------- */
+    const ORDER_API_URL = (window.JJT_CONFIG && window.JJT_CONFIG.ORDER_API_URL) || '';
 
     const money = n => '$' + n.toLocaleString('zh-TW');
     const refreshIcons = () => { if (window.lucide) window.lucide.createIcons(); };
@@ -1121,6 +1129,9 @@
       $('#sucPay').textContent = payload.pay;
       $('#sucTotal').textContent = money(result.total);
       $('#sucEmailNote').classList.toggle('hidden', !(ORDER_API_URL && payload.email));
+      $('#sucTrack').href = 'order.html?no=' + encodeURIComponent(result.orderNo);
+      $('#sucTrack').classList.toggle('hidden', !ORDER_API_URL);
+      if (ORDER_API_URL) saveRecentOrder(result.orderNo, payload.phone);
 
       cart = []; saveCart(); renderCart();
       $('#checkoutForm').reset();
@@ -1130,6 +1141,15 @@
       refreshIcons();
     });
     ['#coName', '#coPhone', '#coEmail', '#coAddress'].forEach(s => $(s).addEventListener('input', e => setErr(e.target, false)));
+
+    // 記住這台裝置送出過的訂單，訂單查詢頁（order.html）可以一鍵查詢
+    function saveRecentOrder(no, phone) {
+      try {
+        const list = JSON.parse(localStorage.getItem('jjt_orders') || '[]').filter(o => o.no !== no);
+        list.unshift({ no, phone, at: Date.now() });
+        localStorage.setItem('jjt_orders', JSON.stringify(list.slice(0, 10)));
+      } catch (e) { /* 不支援 localStorage 時略過 */ }
+    }
 
     /* ---------- 門市切換 ---------- */
     function renderStores() {
