@@ -1,0 +1,139 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Noto Sans TC Sub";
+      src: url("assets/fonts/notosanstc-500.woff2") format("woff2");
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: "Noto Sans TC Sub";
+      src: url("assets/fonts/notosanstc-900.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f7d9a8;
+    }
+    #afternoon-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #afternoon-art {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #afternoon-time {
+      position: absolute;
+      left: 120px;
+      top: 310px;
+      width: 768px;
+      text-align: center;
+      color: #b0612a;
+      font: 700 60px/1 "Space Mono", monospace;
+    }
+    #afternoon-line {
+      position: absolute;
+      left: 120px;
+      top: 395px;
+      width: 768px;
+      text-align: center;
+      color: #2a1a12;
+      font: 900 96px/1.15 "Noto Sans TC Sub", sans-serif;
+    }
+    #afternoon-count {
+      position: absolute;
+      left: 120px;
+      top: 600px;
+      width: 768px;
+      text-align: center;
+      color: #2a1a12;
+    }
+    #afternoon-count-label {
+      font: 500 48px/1.2 "Noto Sans TC Sub", sans-serif;
+    }
+    #afternoon-count-row {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    #afternoon-count-num {
+      display: inline-block;
+      font: 700 200px/1 "Space Mono", monospace;
+      color: #8f4617;
+    }
+    #afternoon-count-unit {
+      font: 900 64px/1 "Noto Sans TC Sub", sans-serif;
+    }
+  </style>
+  <div id="root" data-composition-id="afternoon" data-width="1080" data-height="1920">
+    <div id="afternoon-stage" class="clip" data-start="0" data-duration="3">
+      <svg id="afternoon-art" viewBox="0 0 1080 1920" data-layout-ignore>
+        <!-- light rays from the window -->
+        <g id="afternoon-rays" fill="#fff4dc" opacity="0.55">
+          <polygon points="-200,0 60,0 760,1920 300,1920" />
+          <polygon points="180,0 300,0 1100,1920 880,1920" />
+        </g>
+        <!-- table -->
+        <rect x="0" y="1300" width="1080" height="620" fill="#8a5a3a" />
+        <rect x="0" y="1290" width="1080" height="26" fill="#a06a45" />
+        <!-- cup, side view -->
+        <g id="afternoon-cup">
+          <path d="M300 1080 L500 1080 L480 1290 L320 1290 Z" fill="#fff8ef" />
+          <path d="M500 1120 q70 10 50 80 q-15 40 -60 40" stroke="#fff8ef" stroke-width="20" fill="none" />
+          <rect x="296" y="1080" width="208" height="20" rx="10" fill="#6b3a1f" />
+          <g stroke="#fff8ef" stroke-width="10" fill="none" stroke-linecap="round">
+            <path class="afternoon-wisp" d="M360 1050 q-25 -35 0 -70 q25 -35 0 -70" />
+            <path class="afternoon-wisp" d="M440 1050 q25 -35 0 -70 q-25 -35 0 -70" />
+          </g>
+        </g>
+        <!-- croissant on a plate -->
+        <g id="afternoon-bread">
+          <ellipse cx="760" cy="1285" rx="170" ry="26" fill="#fff8ef" />
+          <path d="M630 1260 Q760 1110 890 1260 Q760 1215 630 1260 Z" fill="#d9913f" />
+          <path d="M690 1215 Q700 1250 705 1245 M760 1185 L760 1235 M830 1215 Q820 1250 815 1245" stroke="#a8642a" stroke-width="8" fill="none" stroke-linecap="round" />
+        </g>
+      </svg>
+      <div id="afternoon-time">15:00</div>
+      <div id="afternoon-line">午後的陽光</div>
+      <div id="afternoon-count">
+        <div id="afternoon-count-label">今天賣出</div>
+        <div id="afternoon-count-row"><span id="afternoon-count-num">0</span><span id="afternoon-count-unit">杯</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#afternoon-time", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0);
+    tl.fromTo("#afternoon-line", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.1);
+    tl.fromTo("#afternoon-rays", { x: -120 }, { x: 60, duration: 3, ease: "none" }, 0);
+    tl.fromTo("#afternoon-cup", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.3);
+    tl.fromTo("#afternoon-bread", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.45);
+    tl.fromTo(".afternoon-wisp", { opacity: 0, y: 20 }, { opacity: 0.8, y: 0, duration: 0.6, stagger: 0.15 }, 0.8);
+    tl.fromTo("#afternoon-count", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power2.out" }, 0.6);
+    // the counter ticks up as a function of timeline time
+    const counter = { n: 0 };
+    const numEl = document.querySelector("#afternoon-count-num");
+    tl.fromTo(
+      counter,
+      { n: 0 },
+      {
+        n: 128,
+        duration: 1.6,
+        ease: "power2.out",
+        onUpdate: () => {
+          numEl.textContent = String(Math.round(counter.n));
+        },
+      },
+      0.7,
+    );
+    tl.fromTo("#afternoon-count-num", { scale: 1 }, { scale: 1.12, duration: 0.15, yoyo: true, repeat: 1 }, 2.3);
+    window.__timelines["afternoon"] = tl;
+  </script>
+</template>

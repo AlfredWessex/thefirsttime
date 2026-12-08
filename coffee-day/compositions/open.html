@@ -1,0 +1,172 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Noto Sans TC Sub";
+      src: url("assets/fonts/notosanstc-500.woff2") format("woff2");
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: "Noto Sans TC Sub";
+      src: url("assets/fonts/notosanstc-900.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f3e4cf;
+    }
+    #open-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #open-sun {
+      position: absolute;
+      left: 360px;
+      top: 720px;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffc96b 0%, #f2a64a 70%);
+    }
+    #open-awning {
+      position: absolute;
+      left: 140px;
+      top: 900px;
+      width: 800px;
+      height: 110px;
+      border-radius: 0 0 28px 28px;
+      background: repeating-linear-gradient(90deg, #c8864a 0 80px, #fff8ef 80px 160px);
+    }
+    #open-wall {
+      position: absolute;
+      left: 160px;
+      top: 1010px;
+      width: 760px;
+      height: 560px;
+      background: #7a4b32;
+    }
+    #open-window {
+      position: absolute;
+      left: 210px;
+      top: 1080px;
+      width: 300px;
+      height: 300px;
+      border: 14px solid #3b2418;
+      background: #4a2e20;
+    }
+    #open-glow {
+      position: absolute;
+      inset: 0;
+      background: #ffd99a;
+    }
+    #open-door {
+      position: absolute;
+      left: 560px;
+      top: 1080px;
+      width: 260px;
+      height: 490px;
+      background: #3b2418;
+      border-radius: 130px 130px 0 0;
+    }
+    #open-sign {
+      position: absolute;
+      left: 595px;
+      top: 1130px;
+      width: 180px;
+      height: 84px;
+      border-radius: 14px;
+      background: #fff8ef;
+      color: #2a1a12;
+      font: 700 44px/84px "Space Mono", monospace;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    #open-street {
+      position: absolute;
+      left: 0;
+      top: 1570px;
+      width: 1080px;
+      height: 350px;
+      background: #e3caa8;
+    }
+    #open-title {
+      position: absolute;
+      left: 120px;
+      top: 340px;
+      width: 768px;
+      text-align: center;
+      color: #2a1a12;
+      font: 900 112px/1.1 "Noto Sans TC Sub", sans-serif;
+      letter-spacing: 0.02em;
+    }
+    #open-sub {
+      position: absolute;
+      left: 120px;
+      top: 480px;
+      width: 768px;
+      text-align: center;
+      color: #8a5a3a;
+      font: 700 34px/1 "Space Mono", monospace;
+      letter-spacing: 0.3em;
+    }
+    #open-time {
+      position: absolute;
+      left: 120px;
+      top: 560px;
+      width: 768px;
+      text-align: center;
+      color: #c8864a;
+      font: 700 60px/1 "Space Mono", monospace;
+    }
+    #open-line {
+      position: absolute;
+      left: 120px;
+      top: 635px;
+      width: 768px;
+      text-align: center;
+      color: #2a1a12;
+      font: 500 52px/1.2 "Noto Sans TC Sub", sans-serif;
+    }
+  </style>
+  <div id="root" data-composition-id="open" data-width="1080" data-height="1920">
+    <div id="open-stage" class="clip" data-start="0" data-duration="3">
+    <div id="open-bg" data-layout-ignore>
+      <div id="open-sun"></div>
+      <div id="open-wall"></div>
+      <div id="open-awning"></div>
+      <div id="open-window"><div id="open-glow"></div></div>
+      <div id="open-door"></div>
+      <div id="open-street"></div>
+    </div>
+    <div id="open-sign">OPEN</div>
+    <h1 id="open-title">咖啡店的一天</h1>
+    <div id="open-sub">A DAY AT THE CAFE</div>
+    <div id="open-time">07:00</div>
+    <div id="open-line">開門囉</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // frame 0 already shows the title (hook), then the morning arrives
+    tl.fromTo("#open-sun", { y: 420 }, { y: 0, duration: 2.2, ease: "power2.out" }, 0);
+    tl.fromTo("#open-glow", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.9);
+    tl.fromTo(
+      "#open-title",
+      { scale: 0.92 },
+      { scale: 1, duration: 0.6, ease: "back.out(2)" },
+      0,
+    );
+    tl.fromTo("#open-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 0.3);
+    tl.fromTo("#open-time", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.8);
+    tl.fromTo("#open-line", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 1.0);
+    // the sign flips round and swings to rest
+    tl.fromTo(
+      "#open-sign",
+      { rotationY: 90, rotation: -14, transformOrigin: "50% -40px" },
+      { rotationY: 0, rotation: 0, duration: 1.1, ease: "elastic.out(1, 0.4)" },
+      0.5,
+    );
+    window.__timelines["open"] = tl;
+  </script>
+</template>

@@ -1,0 +1,142 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Noto Sans TC Sub";
+      src: url("assets/fonts/notosanstc-500.woff2") format("woff2");
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: "Noto Sans TC Sub";
+      src: url("assets/fonts/notosanstc-900.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #2a1a12;
+    }
+    #grind-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #grind-art {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #grind-time {
+      position: absolute;
+      left: 120px;
+      top: 310px;
+      width: 768px;
+      text-align: center;
+      color: #c8864a;
+      font: 700 60px/1 "Space Mono", monospace;
+    }
+    #grind-line {
+      position: absolute;
+      left: 120px;
+      top: 395px;
+      width: 768px;
+      text-align: center;
+      color: #fff8ef;
+      font: 900 96px/1.15 "Noto Sans TC Sub", sans-serif;
+    }
+  </style>
+  <div id="root" data-composition-id="grind" data-width="1080" data-height="1920">
+    <div id="grind-stage" class="clip" data-start="0" data-duration="3">
+      <svg id="grind-art" viewBox="0 0 1080 1920" data-layout-ignore>
+        <!-- counter -->
+        <rect x="0" y="1500" width="1080" height="420" fill="#4a2e20" />
+        <rect x="0" y="1490" width="1080" height="20" fill="#5c3a28" />
+        <!-- grinder -->
+        <g id="grind-machine">
+          <path d="M400 640 L680 640 L620 800 L460 800 Z" fill="#e9dccb" opacity="0.92" />
+          <rect x="430" y="800" width="220" height="250" rx="26" fill="#c8864a" />
+          <rect x="470" y="850" width="140" height="40" rx="12" fill="#8a5a3a" />
+          <circle id="grind-dial" cx="540" cy="960" r="44" fill="#2a1a12" />
+          <rect x="535" y="925" width="10" height="36" rx="5" fill="#fff8ef" id="grind-needle" />
+          <rect x="505" y="1050" width="70" height="40" fill="#8a5a3a" />
+        </g>
+        <!-- beans -->
+        <g id="grind-beans" fill="#6b3a1f">
+          <ellipse class="grind-bean" cx="470" cy="520" rx="22" ry="15" />
+          <ellipse class="grind-bean" cx="520" cy="470" rx="22" ry="15" />
+          <ellipse class="grind-bean" cx="580" cy="505" rx="22" ry="15" />
+          <ellipse class="grind-bean" cx="620" cy="450" rx="22" ry="15" />
+          <ellipse class="grind-bean" cx="500" cy="420" rx="22" ry="15" />
+          <ellipse class="grind-bean" cx="560" cy="400" rx="22" ry="15" />
+        </g>
+        <!-- stream -->
+        <rect id="grind-stream" x="530" y="1090" width="20" height="200" fill="#6b3a1f" />
+        <!-- cup -->
+        <path d="M420 1290 L660 1290 L630 1490 L450 1490 Z" fill="#fff8ef" />
+        <path d="M660 1330 q70 10 50 80 q-15 40 -60 40" stroke="#fff8ef" stroke-width="22" fill="none" />
+        <clipPath id="grind-cupclip">
+          <path d="M432 1300 L648 1300 L620 1480 L460 1480 Z" />
+        </clipPath>
+        <rect
+          id="grind-fill"
+          x="420"
+          y="1300"
+          width="240"
+          height="180"
+          fill="#6b3a1f"
+          clip-path="url(#grind-cupclip)"
+        />
+        <!-- steam -->
+        <g id="grind-steam" stroke="#fff8ef" stroke-width="12" fill="none" stroke-linecap="round">
+          <path class="grind-wisp" d="M500 1260 q-30 -40 0 -80 q30 -40 0 -80" />
+          <path class="grind-wisp" d="M580 1260 q30 -40 0 -80 q-30 -40 0 -80" />
+        </g>
+      </svg>
+      <div id="grind-time">08:30</div>
+      <div id="grind-line">第一杯，現磨</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#grind-time", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0);
+    tl.fromTo("#grind-line", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.1);
+    // beans drop into the hopper
+    tl.fromTo(
+      ".grind-bean",
+      { y: -420, rotation: 0, svgOrigin: "540 500" },
+      { y: 220, rotation: 140, duration: 0.6, ease: "power2.in", stagger: 0.08 },
+      0.2,
+    );
+    tl.to(".grind-bean", { opacity: 0, duration: 0.1, stagger: 0.08 }, 0.75);
+    // the grinder hums
+    tl.fromTo(
+      "#grind-machine",
+      { x: -4 },
+      { x: 4, duration: 0.05, ease: "none", repeat: 15, yoyo: true },
+      1.0,
+    );
+    tl.fromTo(
+      "#grind-needle",
+      { rotation: 0, svgOrigin: "540 960" },
+      { rotation: 360, duration: 0.8, ease: "none" },
+      1.0,
+    );
+    // coffee pours and fills the cup
+    tl.fromTo(
+      "#grind-stream",
+      { scaleY: 0, svgOrigin: "540 1090" },
+      { scaleY: 1, duration: 0.25, ease: "power1.in" },
+      1.5,
+    );
+    tl.fromTo("#grind-fill", { y: 180 }, { y: 30, duration: 0.9, ease: "power1.out" }, 1.6);
+    tl.to("#grind-stream", { opacity: 0, duration: 0.15 }, 2.45);
+    tl.fromTo(
+      ".grind-wisp",
+      { opacity: 0, y: 30 },
+      { opacity: 0.7, y: 0, duration: 0.5, stagger: 0.12, ease: "sine.out" },
+      2.3,
+    );
+    window.__timelines["grind"] = tl;
+  </script>
+</template>

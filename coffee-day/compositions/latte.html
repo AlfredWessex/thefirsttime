@@ -1,0 +1,114 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Noto Sans TC Sub";
+      src: url("assets/fonts/notosanstc-500.woff2") format("woff2");
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: "Noto Sans TC Sub";
+      src: url("assets/fonts/notosanstc-900.woff2") format("woff2");
+      font-weight: 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #b97a43;
+    }
+    #latte-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #latte-art {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+    }
+    #latte-time {
+      position: absolute;
+      left: 120px;
+      top: 310px;
+      width: 768px;
+      text-align: center;
+      color: #fff8ef;
+      font: 700 60px/1 "Space Mono", monospace;
+      opacity: 0.85;
+    }
+    #latte-line {
+      position: absolute;
+      left: 120px;
+      top: 395px;
+      width: 768px;
+      text-align: center;
+      color: #2a1a12;
+      font: 900 96px/1.15 "Noto Sans TC Sub", sans-serif;
+    }
+  </style>
+  <div id="root" data-composition-id="latte" data-width="1080" data-height="1920">
+    <div id="latte-stage" class="clip" data-start="0" data-duration="3">
+      <svg id="latte-art" viewBox="0 0 1080 1920" data-layout-ignore>
+        <!-- wood grain -->
+        <g stroke="#a86a37" stroke-width="6" opacity="0.6">
+          <line x1="0" y1="620" x2="1080" y2="600" />
+          <line x1="0" y1="1380" x2="1080" y2="1400" />
+          <line x1="0" y1="1620" x2="1080" y2="1600" />
+        </g>
+        <g id="latte-cup">
+          <circle cx="540" cy="1000" r="310" fill="#fff8ef" />
+          <circle cx="540" cy="1000" r="300" fill="none" stroke="#efe2d0" stroke-width="10" />
+          <rect x="740" y="960" width="160" height="80" rx="40" fill="#f6efe4" />
+          <circle cx="540" cy="1000" r="230" fill="#f6efe4" />
+          <circle cx="540" cy="1000" r="198" fill="#6b3a1f" />
+          <circle cx="540" cy="1000" r="198" fill="none" stroke="#8a5a3a" stroke-width="14" />
+          <circle id="latte-blob" cx="540" cy="980" r="110" fill="#f3e2c8" />
+          <path
+            id="latte-heart"
+            d="M540 1090 C 400 990, 410 870, 490 870 C 520 870, 540 895, 540 920 C 540 895, 560 870, 590 870 C 670 870, 680 990, 540 1090 Z"
+            fill="#f3e2c8"
+          />
+          <line
+            id="latte-pull"
+            x1="540"
+            y1="840"
+            x2="540"
+            y2="1110"
+            stroke="#6b3a1f"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="270"
+          />
+        </g>
+        <!-- milk jug spout pouring -->
+        <g id="latte-jug">
+          <path d="M600 520 L760 470 L820 560 L660 640 Z" fill="#d9d9d9" />
+          <path d="M600 520 L560 600 L660 640 Z" fill="#c4c4c4" />
+          <rect id="latte-stream" x="548" y="600" width="18" height="380" fill="#f3e2c8" />
+        </g>
+      </svg>
+      <div id="latte-time">10:00</div>
+      <div id="latte-line">拉一顆心給你</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#latte-time", { opacity: 0, y: 30 }, { opacity: 0.85, y: 0, duration: 0.3, ease: "power3.out" }, 0);
+    tl.fromTo("#latte-line", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.1);
+    tl.fromTo("#latte-cup", { scale: 0.9, svgOrigin: "540 1000" }, { scale: 1, duration: 0.6, ease: "power2.out" }, 0);
+    // pour: the jug tips in and milk spreads
+    tl.fromTo("#latte-jug", { x: 160, y: -80, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 0.1);
+    tl.fromTo("#latte-stream", { scaleY: 0, svgOrigin: "557 600" }, { scaleY: 1, duration: 0.2, ease: "power1.in" }, 0.45);
+    tl.fromTo("#latte-blob", { scale: 0, svgOrigin: "540 980" }, { scale: 1, duration: 0.8, ease: "power2.out" }, 0.6);
+    // the wiggle becomes a heart
+    tl.fromTo("#latte-heart", { scale: 0.4, opacity: 0, svgOrigin: "540 980" }, { scale: 1.15, opacity: 1, duration: 0.5, ease: "back.out(2)" }, 1.3);
+    tl.to("#latte-blob", { opacity: 0, duration: 0.3 }, 1.4);
+    // pull through, jug lifts away
+    tl.fromTo("#latte-pull", { strokeDashoffset: 270, opacity: 0.9 }, { strokeDashoffset: 0, duration: 0.4, ease: "power1.inOut" }, 1.85);
+    tl.to("#latte-pull", { opacity: 0, duration: 0.25 }, 2.3);
+    tl.to("#latte-stream", { scaleY: 0, duration: 0.2 }, 2.15);
+    tl.to("#latte-jug", { x: 360, y: 40, opacity: 0, duration: 0.45, ease: "power2.in" }, 2.3);
+    window.__timelines["latte"] = tl;
+  </script>
+</template>
